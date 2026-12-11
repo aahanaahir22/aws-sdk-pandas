@@ -907,7 +907,7 @@ def submit_steps(cluster_id: str, steps: list[dict[str, Any]], boto3_session: bo
     cluster_id
         Cluster ID.
     steps
-        Steps definitions (Obs: Use EMR.build_step() to build it).
+        Step definitions, such as those returned by ``wr.emr.build_step()`` or ``wr.emr.build_spark_step()``.
     boto3_session
         The default boto3 session will be used if **boto3_session** is ``None``.
 
@@ -918,9 +918,10 @@ def submit_steps(cluster_id: str, steps: list[dict[str, Any]], boto3_session: bo
     Examples
     --------
     >>> import awswrangler as wr
+    >>> steps = []
     >>> for cmd in ['echo "Hello"', "ls -la"]:
     ...     steps.append(wr.emr.build_step(name=cmd, command=cmd))
-    >>> wr.emr.submit_steps(cluster_id="cluster-id", steps=steps)
+    >>> step_ids = wr.emr.submit_steps(cluster_id="cluster-id", steps=steps)
 
     """
     client_emr = _utils.client(service_name="emr", session=boto3_session)
@@ -951,7 +952,7 @@ def submit_step(
     action_on_failure
         'TERMINATE_JOB_FLOW', 'TERMINATE_CLUSTER', 'CANCEL_AND_WAIT', 'CONTINUE'
     script
-        True for raw command or False for script runner.
+        ``False`` uses the command runner for a raw command. ``True`` uses the script runner for a script path.
         https://docs.aws.amazon.com/emr/latest/ReleaseGuide/emr-commandrunner.html
     boto3_session
         The default boto3 session will be used if **boto3_session** is ``None``.
@@ -964,9 +965,9 @@ def submit_step(
     --------
     >>> import awswrangler as wr
     >>> step_id = wr.emr.submit_step(
-    ...     cluster_id=cluster_id,
+    ...     cluster_id="cluster-id",
     ...     name="step_test",
-    ...     command="s3://...script.sh arg1 arg2",
+    ...     command="s3://bucket/script.sh arg1 arg2",
     ...     script=True,
     ... )
 
@@ -1152,12 +1153,8 @@ def build_spark_step(
     Examples
     --------
     >>> import awswrangler as wr
-    >>> step_id = wr.emr.submit_steps(
-    >>>     cluster_id="cluster-id",
-    >>>     steps=[
-    >>>         wr.emr.build_spark_step(path="s3://bucket/app.py")
-    >>>     ]
-    >>> )
+    >>> step = wr.emr.build_spark_step(path="s3://bucket/app.py")
+    >>> step_ids = wr.emr.submit_steps(cluster_id="cluster-id", steps=[step])
 
     """
     script_args = " ".join(args) if args else ""
