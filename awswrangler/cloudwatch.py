@@ -282,7 +282,7 @@ def describe_log_streams(
     log_group_name
         The name of the log group.
     log_stream_name_prefix
-        The prefix to match log streams' name
+        Return streams whose names begin with this prefix. Requires ``order_by="LogStreamName"``.
     order_by
         If the value is LogStreamName , the results are ordered by log stream name.
         If the value is LastEventTime , the results are ordered by the event time.
@@ -292,7 +292,9 @@ def describe_log_streams(
         If the value is to False, results are returned in ascending order.
         The default value is False.
     limit
-        The maximum number of items returned. The default is up to 50 items.
+        Maximum number of streams per CloudWatch API request, from 1 to 50. The default is 50.
+        The function follows pagination tokens and returns all matching streams, so the DataFrame can have
+        more rows than ``limit``.
     boto3_session
         The default boto3 session will be used if **boto3_session** is ``None``.
 
@@ -306,6 +308,7 @@ def describe_log_streams(
     >>> df = wr.cloudwatch.describe_log_streams(
     ...     log_group_name="aws_sdk_pandas_log_group",
     ...     log_stream_name_prefix="aws_sdk_pandas_log_stream",
+    ...     limit=25,  # Request up to 25 streams per page.
     ... )
 
     """
